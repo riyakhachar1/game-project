@@ -1,0 +1,463 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+.app{font-family:'Space Grotesk',sans-serif;background:#0a0a0a;color:#f0ede8;height:640px;width:100%;overflow:hidden;position:relative;border-radius:16px}
+.screens{height:100%;transition:transform .45s cubic-bezier(.77,0,.18,1)}
+.screen{height:640px;width:100%;display:flex;flex-direction:column;overflow:hidden}
+.screen-scroll{flex:1;overflow-y:auto;padding:20px;padding-bottom:8px}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 0;flex-shrink:0}
+.nav-title{font-family:'Space Mono',monospace;font-size:12px;font-weight:700;color:#f0ede8;letter-spacing:.05em}
+.game-num{font-family:'Space Mono',monospace;font-size:10px;color:#555;letter-spacing:.1em}
+.game-tag{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#666;margin-bottom:10px}
+.game-title{font-size:26px;font-weight:700;line-height:1.05;margin-bottom:6px;color:#f0ede8}
+.game-sub{font-size:12px;color:#777;line-height:1.55;margin-bottom:18px}
+.thick-line{height:2px;margin-bottom:18px;width:36px}
+select,input[type=text],textarea{background:#141414;border:1.5px solid #2a2a2a;color:#f0ede8;border-radius:8px;padding:10px 14px;font-family:'Space Grotesk',sans-serif;font-size:13px;width:100%;outline:none;margin-bottom:10px;-webkit-appearance:none}
+select:focus,input:focus,textarea:focus{border-color:#f0ede8}
+select option{background:#141414}
+textarea{resize:none;height:72px;line-height:1.5}
+.btn{display:block;width:100%;padding:12px;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.08em;border:none;border-radius:8px;cursor:pointer;text-align:center;text-transform:uppercase;transition:opacity .15s}
+.btn:hover{opacity:.85}
+.btn:active{transform:scale(.98)}
+.btn-white{background:#f0ede8;color:#0a0a0a}
+.btn-outline{background:transparent;color:#f0ede8;border:1.5px solid #333}
+.btn-outline:hover{border-color:#666}
+.swipe-btns{display:flex;gap:8px;padding:10px 20px 14px;flex-shrink:0}
+.food-result{background:#141414;border-left:3px solid #e8c830;border-radius:0 8px 8px 0;padding:14px 16px;margin-top:10px}
+.food-dish-name{font-size:17px;font-weight:700;color:#e8c830;margin-bottom:5px}
+.food-read{font-size:13px;color:#999;line-height:1.55}
+.reveal-box{background:#141414;border-radius:10px;padding:14px;margin-top:10px}
+.reveal-label{font-size:9px;letter-spacing:.12em;color:#555;text-transform:uppercase;font-family:'Space Mono',monospace;margin-bottom:4px}
+.reveal-val{font-size:14px;color:#f0ede8;line-height:1.4}
+.wyr-card{background:#141414;border-radius:10px;padding:16px;margin-bottom:8px;border:1.5px solid #222;cursor:pointer;transition:border-color .15s,background .15s}
+.wyr-card:hover{border-color:#444}
+.wyr-card.chosen{border-color:#e84030;background:#1c0a08}
+.wyr-letter{font-family:'Space Mono',monospace;font-size:9px;color:#555;letter-spacing:.1em;margin-bottom:5px;text-transform:uppercase}
+.wyr-text{font-size:13px;color:#f0ede8;line-height:1.5;font-weight:500}
+.or-div{text-align:center;font-family:'Space Mono',monospace;font-size:10px;color:#333;margin:2px 0;letter-spacing:.2em}
+.char-row{background:#141414;border-radius:0 8px 8px 0;padding:12px 14px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start}
+.char-label{font-size:9px;letter-spacing:.1em;color:#666;text-transform:uppercase;font-family:'Space Mono',monospace;margin-bottom:3px}
+.char-name{font-size:14px;font-weight:700;color:#f0ede8}
+.wx-out{background:#141414;border-radius:0 8px 8px 0;padding:14px 16px;margin-top:10px}
+.sp-search-wrap{position:relative;margin-bottom:10px}
+.sp-results{background:#1a1a1a;border:1.5px solid #2a2a2a;border-radius:8px;overflow:hidden;margin-top:-8px;margin-bottom:10px}
+.sp-result-item{padding:10px 14px;cursor:pointer;border-bottom:0.5px solid #222;display:flex;align-items:center;gap:10px;transition:background .1s}
+.sp-result-item:last-child{border-bottom:none}
+.sp-result-item:hover{background:#222}
+.sp-art{width:36px;height:36px;border-radius:4px;object-fit:cover;background:#2a2a2a;flex-shrink:0}
+.sp-track-name{font-size:13px;color:#f0ede8;font-weight:500;line-height:1.2}
+.sp-artist{font-size:11px;color:#666;margin-top:2px}
+.sp-picked{background:#141414;border-radius:8px;padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;gap:10px;border:1px solid #2a2a2a}
+.sp-picked-art{width:40px;height:40px;border-radius:4px;object-fit:cover;background:#2a2a2a;flex-shrink:0}
+.sp-picked-info{flex:1;min-width:0}
+.sp-picked-name{font-size:13px;color:#f0ede8;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-picked-artist{font-size:11px;color:#666;margin-top:1px}
+.sp-remove{font-family:'Space Mono',monospace;font-size:10px;color:#555;cursor:pointer;flex-shrink:0}
+.sp-remove:hover{color:#e84030}
+.compat-big{font-size:56px;font-weight:700;font-family:'Space Mono',monospace;line-height:1}
+.compat-sub{font-size:11px;color:#666;letter-spacing:.1em;text-transform:uppercase;font-family:'Space Mono',monospace;margin-top:3px}
+.score-bar-wrap{height:4px;background:#1e1e1e;border-radius:2px;margin:6px 0 2px;overflow:hidden}
+.score-bar{height:100%;border-radius:2px;transition:width .8s cubic-bezier(.4,0,.2,1)}
+.score-dim{font-size:10px;color:#555;font-family:'Space Mono',monospace;margin-bottom:8px}
+.loading-dots::after{content:'...';animation:dots 1.2s infinite}
+@keyframes dots{0%{content:'.'}40%{content:'..'}80%{content:'...'}}
+</style>
+
+<div class="app" id="app">
+<div class="screens" id="screens">
+
+<!-- SCREEN 0: LOBBY -->
+<div class="screen" style="background:#0a0a0a">
+  <div class="screen-scroll" style="display:flex;flex-direction:column;justify-content:space-between;height:100%">
+    <div>
+      <div style="font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.2em;color:#444;text-transform:uppercase;margin-bottom:20px;margin-top:8px">pass the phone around.</div>
+      <div style="font-size:52px;font-weight:700;line-height:.95;margin-bottom:4px">WHO<br>ARE<br>YOU<br>THO</div>
+      <div style="height:3px;background:#f0ede8;width:52px;margin:18px 0 14px"></div>
+      <div style="font-size:12px;color:#555;line-height:1.65;margin-bottom:28px">5 games. no filter.<br>for unexpected gatherings.<br>find out who people actually are.</div>
+      <button class="btn btn-white" onclick="goTo(1)" style="margin-bottom:10px">start →</button>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:4px">
+        <div style="height:2px;background:#e8c830;border-radius:2px"></div>
+        <div style="height:2px;background:#30c8a0;border-radius:2px"></div>
+        <div style="height:2px;background:#a070e8;border-radius:2px"></div>
+        <div style="height:2px;background:#e86040;border-radius:2px"></div>
+        <div style="height:2px;background:#e84030;border-radius:2px"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px">
+        <div style="font-size:8px;color:#444;font-family:'Space Mono',monospace;text-align:center">food</div>
+        <div style="font-size:8px;color:#444;font-family:'Space Mono',monospace;text-align:center">songs</div>
+        <div style="font-size:8px;color:#444;font-family:'Space Mono',monospace;text-align:center">forecast</div>
+        <div style="font-size:8px;color:#444;font-family:'Space Mono',monospace;text-align:center">character</div>
+        <div style="font-size:8px;color:#444;font-family:'Space Mono',monospace;text-align:center">would u</div>
+      </div>
+    </div>
+    <div style="font-family:'Space Mono',monospace;font-size:9px;color:#333;letter-spacing:.06em;text-align:center;padding-bottom:4px">made by riya khachar (2027)</div>
+  </div>
+</div>
+
+<!-- SCREEN 1: FOOD -->
+<div class="screen" style="background:#0f0d00">
+  <div class="nav"><div class="nav-title">who are you tho</div><div class="game-num">01 / 05</div></div>
+  <div class="screen-scroll">
+    <div class="game-tag">game 01 — food personality</div>
+    <div class="game-title">You are what you eat.</div>
+    <div class="thick-line" style="background:#e8c830"></div>
+    <div class="game-sub">Pick a category. Name the dish. Your friends figure out what that says about you — then we tell them if they're right.</div>
+    <select id="food-cat" onchange="updateFoodPlaceholder()">
+      <option value="">-- pick a category --</option>
+      <option value="soup">Soup</option>
+      <option value="dessert">Dessert</option>
+      <option value="main dish">Main dish</option>
+      <option value="snack">Snack</option>
+      <option value="breakfast">Breakfast food</option>
+      <option value="drink">Drink</option>
+    </select>
+    <input type="text" id="food-dish" placeholder="name the dish..." maxlength="40">
+    <div id="food-out"></div>
+    <button class="btn" style="background:#e8c830;color:#0a0a0a;margin-top:8px" onclick="revealFood()">reveal the read →</button>
+  </div>
+  <div class="swipe-btns">
+    <button class="btn btn-outline" style="flex:1" onclick="goTo(0)">← back</button>
+    <button class="btn btn-white" style="flex:1" onclick="goTo(2)">next →</button>
+  </div>
+</div>
+
+<!-- SCREEN 2: SPOTIFY SONGS -->
+<div class="screen" style="background:#001a12">
+  <div class="nav"><div class="nav-title">who are you tho</div><div class="game-num">02 / 05</div></div>
+  <div class="screen-scroll">
+    <div class="game-tag">game 02 — song compatibility</div>
+    <div class="game-title">Your soundtrack says everything.</div>
+    <div class="thick-line" style="background:#30c8a0"></div>
+    <div class="game-sub">Search and pick 3 songs. Pass the phone. See how compatible your taste actually is — scored on genre, artist, and energy.</div>
+    <div id="sp-player-label" style="font-size:10px;color:#555;font-family:'Space Mono',monospace;letter-spacing:.1em;margin-bottom:10px">PLAYER 1 — add your songs</div>
+    <div id="sp-picked-list"></div>
+    <div id="sp-search-section">
+      <div class="sp-search-wrap">
+        <input type="text" id="sp-input" placeholder="search a song or artist..." oninput="spSearch(this.value)" autocomplete="off" style="margin-bottom:0">
+      </div>
+      <div id="sp-results-list"></div>
+    </div>
+    <div id="sp-compat-out"></div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn btn-outline" style="flex:1" id="sp-add-player-btn" onclick="spAddPlayer()">+ add player</button>
+      <button class="btn" style="flex:1;background:#30c8a0;color:#0a0a0a" onclick="calcSpotifyCompat()">check compat →</button>
+    </div>
+  </div>
+  <div class="swipe-btns">
+    <button class="btn btn-outline" style="flex:1" onclick="goTo(1)">← back</button>
+    <button class="btn btn-white" style="flex:1" onclick="goTo(3)">next →</button>
+  </div>
+</div>
+
+<!-- SCREEN 3: WEATHER -->
+<div class="screen" style="background:#0d0016">
+  <div class="nav"><div class="nav-title">who are you tho</div><div class="game-num">03 / 05</div></div>
+  <div class="screen-scroll">
+    <div class="game-tag">game 03 — love life forecast</div>
+    <div class="game-title">Describe your situationship as weather.</div>
+    <div class="thick-line" style="background:#a070e8"></div>
+    <div class="game-sub">Pick your conditions. Be honest. Be dramatic. Both are valid.</div>
+    <select id="wx-cond">
+      <option value="">-- current conditions --</option>
+      <option>Sunny — 0% chance of feelings</option>
+      <option>Partly cloudy — may be left on read</option>
+      <option>Heavy fog — no visibility into their intentions</option>
+      <option>Storm warning — emotional turbulence ahead</option>
+      <option>Drought — extremely dry spell</option>
+      <option>Unexpected heatwave — this is new</option>
+      <option>Tornado watch — chaotic and unpredictable</option>
+      <option>Clear skies — actually going well??</option>
+    </select>
+    <select id="wx-temp">
+      <option value="">-- temperature --</option>
+      <option>Freezing — they never text first</option>
+      <option>Cold front — runs hot and cold constantly</option>
+      <option>Lukewarm — fine I guess</option>
+      <option>Warm with occasional sparks</option>
+      <option>On fire — please send help</option>
+    </select>
+    <input type="text" id="wx-extra" placeholder="extended forecast... (optional)" maxlength="90">
+    <div id="wx-out"></div>
+    <button class="btn" style="background:#a070e8;color:#f0ede8;margin-top:8px" onclick="genForecast()">generate forecast →</button>
+  </div>
+  <div class="swipe-btns">
+    <button class="btn btn-outline" style="flex:1" onclick="goTo(2)">← back</button>
+    <button class="btn btn-white" style="flex:1" onclick="goTo(4)">next →</button>
+  </div>
+</div>
+
+<!-- SCREEN 4: CHARACTER -->
+<div class="screen" style="background:#0d0800">
+  <div class="nav"><div class="nav-title">who are you tho</div><div class="game-num">04 / 05</div></div>
+  <div class="screen-scroll">
+    <div class="game-tag">game 04 — character gap</div>
+    <div class="game-title">You vs. your friends' version of you.</div>
+    <div class="thick-line" style="background:#e86040"></div>
+    <div class="game-sub">The character you think you are and the one your friends pick are never the same person. Prove us wrong.</div>
+    <input type="text" id="char-self" placeholder="who I think I am — character, show / film">
+    <input type="text" id="char-friends" placeholder="who my friends say I am — character, show / film">
+    <div id="char-out"></div>
+    <button class="btn" style="background:#e86040;color:#f0ede8;margin-top:8px" onclick="revealChar()">reveal →</button>
+  </div>
+  <div class="swipe-btns">
+    <button class="btn btn-outline" style="flex:1" onclick="goTo(3)">← back</button>
+    <button class="btn btn-white" style="flex:1" onclick="goTo(5)">next →</button>
+  </div>
+</div>
+
+<!-- SCREEN 5: WOULD YOU RATHER -->
+<div class="screen" style="background:#150000">
+  <div class="nav"><div class="nav-title">who are you tho</div><div class="game-num">05 / 05</div></div>
+  <div class="screen-scroll">
+    <div class="game-tag">game 05 — unhinged would you rather</div>
+    <div class="game-title">No right answers. Explain yourself anyway.</div>
+    <div class="thick-line" style="background:#e84030"></div>
+    <div class="game-sub">Tap your pick. You have to justify it out loud. Group votes on the most chaotic answer.</div>
+    <div id="wyr-q"></div>
+    <button class="btn" style="background:#e84030;color:#f0ede8;margin-top:10px" onclick="nextWYR()">next question →</button>
+  </div>
+  <div class="swipe-btns">
+    <button class="btn btn-outline" style="flex:1" onclick="goTo(4)">← back</button>
+    <button class="btn btn-white" style="flex:1" onclick="goTo(0)">start over →</button>
+  </div>
+</div>
+
+</div>
+</div>
+
+<script>
+let cur=0;
+function goTo(n){cur=n;document.getElementById('screens').style.transform=`translateY(-${n*640}px)`}
+
+const FOOD_READS={
+  soup:{"tomato soup":"classic comfort. reliable, warm, everyone's safe choice. low-maintenance until someone asks if you're from a can.","french onion soup":"dramatic and layered. takes forever to get to the good part but absolutely worth it. probably cries at films.","ramen":"chaotic good. technically a mess but somehow always pulls it together. has a whole personality about their broth order.","gazpacho":"serves cold on purpose. an acquired taste. studied abroad and will mention it.","miso":"quiet depth. seems simple but there's a lot going on beneath the surface. emotionally intelligent and a bit mysterious.","clam chowder":"divisive — people either love them or absolutely don't. thick-skinned. probably from somewhere cold and proud of it.","default":"layered and complex. takes time to fully appreciate. best served with good company and low expectations."},
+  dessert:{"tiramisu":"effortlessly sophisticated. coffee dependency confirmed. slightly bitter under all the sweetness — and they know it.","crème brûlée":"hard exterior, soft inside. will not let you forget how refined they are. taps things before committing.","cheesecake":"dependable crowd-pleaser with very strong opinions about acceptable toppings. don't argue about the base.","churro":"chaotic fun. always warm, always a hit, slightly messy. the life of every situation they walk into.","macarons":"high-maintenance, delicate, way more complicated to handle than they appear. but make great gifts.","brownies":"the realest one in the room. no pretense. here for a good time and exactly what they say they are.","default":"sweet with hidden layers. more complex than people expect once they get past the surface."},
+  "main dish":{"buttered noodles":"simple, reliable, a staple — and someone somewhere is judging them for it. they do not care.","fiery shrimp":"spicy, saucy, sweet, and tangy. a lot to handle, but completely unforgettable. may cause an upset stomach.","sushi":"precise, particular, strong opinions about quality. will not eat at a bad restaurant and will tell you why.","tacos":"flexible, fun, universally loved. slightly falling apart at any given moment but making it work beautifully.","carbonara":"deceptively simple. completely falls apart if you do it wrong. silently judges your pasta choices.","steak":"old school confidence. takes themselves seriously. the answer is always medium rare, obviously.","default":"a main character. the dish the whole table was quietly waiting for."},
+  snack:{"chips and salsa":"social creature. never arrives alone. mild on the surface, suddenly very intense in the right setting.","charcuterie":"has opinions about cheese. calls gatherings 'dinner parties'. effortlessly aesthetic and knows it.","hot cheetos":"chaotic icon. leaves a mark on everything they touch. literally. no apologies.","trail mix":"practical, self-sufficient, quietly polarising. you know who put the raisins in and they will be held accountable.","popcorn":"easy to be around. sweet or salty depending on the situation. made for shared experiences.","default":"snackable energy. light, fun, and leaves you wanting more of them."},
+  breakfast:{"avocado toast":"extremely online. has a skincare routine. blames the economy while also being part of it.","full english":"big energy. no nonsense. definitely a morning person and will mention it by 7am.","granola":"aspirationally healthy. currently in a wellness era. owns multiple water bottles.","cereal":"eating cereal for dinner unironically. chaotic but efficient. no notes, somehow.","pancakes":"soft and sweet but lowkey a lot. stacks well. everyone loves them at brunch, no exceptions.","default":"a slow-morning energy. takes time to warm up but worth every minute of the wait."},
+  drink:{"espresso":"efficient, intense, takes up minimal space but maximum impact. does not have time for this conversation.","matcha latte":"aesthetic first, function second. peaceful exterior, quietly competitive interior.","aperol spritz":"acts like everything is fine at all times. it's always a holiday somewhere. orange-tinted worldview.","whiskey neat":"old soul or performing old soul — unclear. will give unsolicited life advice. you'll take it anyway.","bubble tea":"chaotic joy. too many options, somehow always picks correctly. the boba was non-negotiable from the start.","water":"the most sustainable person in the room. quietly judging everyone's choices. probably right.","default":"an acquired taste. takes a moment to appreciate. complex finish that stays with you."}
+};
+
+function getFoodRead(cat,dish){
+  if(!cat)return'Pick a category first.';
+  const d=dish.toLowerCase().trim();
+  const map=FOOD_READS[cat]||{};
+  for(const k of Object.keys(map)){if(k!=='default'&&d.includes(k))return map[k]}
+  return map['default']||`A very specific ${cat} choice. Chaotic. We respect it entirely.`;
+}
+function updateFoodPlaceholder(){
+  const cat=document.getElementById('food-cat').value;
+  const ph={soup:'e.g. tomato soup, ramen, gazpacho',dessert:'e.g. tiramisu, churro, brownies','main dish':'e.g. buttered noodles, fiery shrimp, tacos',snack:'e.g. hot cheetos, charcuterie, trail mix',breakfast:'e.g. avocado toast, full english, granola',drink:'e.g. espresso, aperol spritz, matcha latte'};
+  document.getElementById('food-dish').placeholder=ph[cat]||'name the dish...';
+  document.getElementById('food-out').innerHTML='';
+}
+function revealFood(){
+  const cat=document.getElementById('food-cat').value;
+  const dish=document.getElementById('food-dish').value.trim();
+  if(!dish){document.getElementById('food-out').innerHTML='<div style="font-size:12px;color:#e8c830;margin-top:8px">enter a dish first.</div>';return}
+  const read=getFoodRead(cat,dish);
+  document.getElementById('food-out').innerHTML=`<div class="food-result"><div class="food-dish-name">${dish}</div><div class="food-read">${read}</div></div>`;
+}
+
+let spPlayers=[{name:'Player 1',tracks:[]}];
+let spCurPlayer=0;
+let spSearchTimer=null;
+
+function spRender(){
+  const p=spPlayers[spCurPlayer];
+  document.getElementById('sp-player-label').textContent=`${p.name.toUpperCase()} — add your songs`;
+  const list=document.getElementById('sp-picked-list');
+  list.innerHTML='';
+  p.tracks.forEach((t,i)=>{
+    const row=document.createElement('div');
+    row.className='sp-picked';
+    row.innerHTML=`<img class="sp-picked-art" src="${t.art}" onerror="this.style.background='#2a2a2a'"><div class="sp-picked-info"><div class="sp-picked-name">${t.name}</div><div class="sp-picked-artist">${t.artist}</div></div><div class="sp-remove" onclick="spRemove(${i})">✕</div>`;
+    list.appendChild(row);
+  });
+  const searchSec=document.getElementById('sp-search-section');
+  searchSec.style.display=p.tracks.length>=3?'none':'block';
+  if(p.tracks.length>=3)document.getElementById('sp-results-list').innerHTML='';
+}
+
+function spRemove(i){spPlayers[spCurPlayer].tracks.splice(i,1);spRender()}
+
+async function spSearch(q){
+  clearTimeout(spSearchTimer);
+  const res=document.getElementById('sp-results-list');
+  if(q.length<2){res.innerHTML='';return}
+  spSearchTimer=setTimeout(async()=>{
+    res.innerHTML=`<div class="sp-results"><div style="padding:10px 14px;font-size:12px;color:#555;font-family:\'Space Mono\',monospace" class="loading-dots">searching</div></div>`;
+    try{
+      const r=await fetch(`https://api.anthropic.com/v1/messages`,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          model:'claude-sonnet-4-20250514',
+          max_tokens:1000,
+          messages:[{role:'user',content:`Give me 4 real song search results for the query: "${q}". Return ONLY a JSON array (no markdown, no extra text) with objects like: [{"name":"Song Title","artist":"Artist Name","genre":"pop","energy":0.8,"art":""}]. energy is 0-1. genre should be one of: pop, hiphop, rnb, rock, indie, electronic, country, jazz, classical, latin, folk. art should be empty string.`}]
+        })
+      });
+      const data=await r.json();
+      const txt=data.content.map(c=>c.text||'').join('');
+      const clean=txt.replace(/```json|```/g,'').trim();
+      const tracks=JSON.parse(clean);
+      res.innerHTML='';
+      if(!tracks.length){res.innerHTML='<div class="sp-results"><div style="padding:10px 14px;font-size:12px;color:#555">no results</div></div>';return}
+      const wrap=document.createElement('div');
+      wrap.className='sp-results';
+      tracks.forEach(t=>{
+        const item=document.createElement('div');
+        item.className='sp-result-item';
+        const artEl=document.createElement('div');
+        artEl.className='sp-art';
+        artEl.style.cssText='width:36px;height:36px;border-radius:4px;background:#2a2a2a;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;color:#555';
+        artEl.textContent='♪';
+        const info=document.createElement('div');
+        info.innerHTML=`<div class="sp-track-name">${t.name}</div><div class="sp-artist">${t.artist}</div>`;
+        item.appendChild(artEl);item.appendChild(info);
+        item.onclick=()=>spPick(t);
+        wrap.appendChild(item);
+      });
+      res.appendChild(wrap);
+    }catch(e){res.innerHTML=`<div class="sp-results"><div style="padding:10px 14px;font-size:12px;color:#555">search unavailable — type track name manually</div></div>`}
+  },400);
+}
+
+function spPick(t){
+  const p=spPlayers[spCurPlayer];
+  if(p.tracks.length>=3)return;
+  if(p.tracks.find(x=>x.name===t.name&&x.artist===t.artist))return;
+  p.tracks.push(t);
+  document.getElementById('sp-input').value='';
+  document.getElementById('sp-results-list').innerHTML='';
+  spRender();
+}
+
+function spAddPlayer(){
+  if(spPlayers.length>=4)return;
+  spPlayers[spCurPlayer].done=true;
+  spPlayers.push({name:`Player ${spPlayers.length+1}`,tracks:[]});
+  spCurPlayer=spPlayers.length-1;
+  document.getElementById('sp-input').value='';
+  document.getElementById('sp-results-list').innerHTML='';
+  document.getElementById('sp-compat-out').innerHTML='';
+  if(spPlayers.length>=4)document.getElementById('sp-add-player-btn').style.display='none';
+  spRender();
+}
+
+const GENRE_GROUPS={pop:['pop'],hiphop:['hiphop','rnb'],rock:['rock','indie'],electronic:['electronic'],country:['country','folk'],jazz:['jazz','classical'],latin:['latin']};
+function genreGroup(g){for(const[k,v]of Object.entries(GENRE_GROUPS)){if(v.includes(g))return k}return g}
+
+function calcSpotifyCompat(){
+  const players=spPlayers.filter(p=>p.tracks.length>0);
+  if(players.length<2){document.getElementById('sp-compat-out').innerHTML='<div style="font-size:12px;color:#30c8a0;margin-top:8px">need at least 2 players with songs.</div>';return}
+  const allTracks=players.flatMap(p=>p.tracks);
+  const genreGroups=allTracks.map(t=>genreGroup(t.genre||''));
+  const genreSet=new Set(genreGroups);
+  const genreScore=Math.round(100-((genreSet.size-1)/(Math.max(allTracks.length,2)-1))*60);
+  const artistMap={};
+  allTracks.forEach(t=>{artistMap[t.artist]=(artistMap[t.artist]||0)+1});
+  const sharedArtists=Object.values(artistMap).filter(v=>v>1).length;
+  const artistScore=Math.min(100,Math.round(50+sharedArtists*25));
+  const energies=allTracks.map(t=>t.energy||Math.random()*.6+.3);
+  const avgE=energies.reduce((a,b)=>a+b,0)/energies.length;
+  const eVar=energies.reduce((a,b)=>a+Math.abs(b-avgE),0)/energies.length;
+  const energyScore=Math.round(100-eVar*120);
+  const total=Math.round((genreScore*.35+artistScore*.35+energyScore*.3));
+  const clamped=Math.min(99,Math.max(12,total));
+  const verdicts=[
+    [90,"sonically soulmates","you probably already share a playlist and don't know it."],
+    [75,"certified aux buddies","disagreements exist but you'd survive a road trip."],
+    [55,"respectfully different","one of you carries the aux. the other just has opinions."],
+    [35,"musical enemies","but it somehow works at 2am when no one's sober enough to care."],
+    [0,"no overlap detected","this is a challenge. a collab album nobody asked for. but here we are."]
+  ];
+  const[,v1,v2]=verdicts.find(([min])=>clamped>=min)||verdicts[verdicts.length-1];
+  const scoreColor=clamped>=75?'#30c8a0':clamped>=50?'#e8c830':'#e84030';
+  const bars=[
+    {label:'genre overlap',score:Math.min(99,Math.max(5,genreScore)),color:'#30c8a0'},
+    {label:'shared artists',score:Math.min(99,Math.max(5,artistScore)),color:'#a070e8'},
+    {label:'energy match',score:Math.min(99,Math.max(5,energyScore)),color:'#e8c830'},
+  ];
+  document.getElementById('sp-compat-out').innerHTML=`
+    <div class="reveal-box" style="margin-top:12px;border-left:3px solid ${scoreColor};border-radius:0 10px 10px 0">
+      <div style="display:flex;align-items:flex-end;gap:14px;margin-bottom:14px">
+        <div><div class="compat-big" style="color:${scoreColor}">${clamped}%</div><div class="compat-sub">compatible</div></div>
+        <div style="flex:1;padding-bottom:4px"><div style="font-size:14px;font-weight:700;color:#f0ede8;margin-bottom:3px">${v1}</div><div style="font-size:12px;color:#777">${v2}</div></div>
+      </div>
+      ${bars.map(b=>`<div class="score-dim">${b.label} — ${b.score}%</div><div class="score-bar-wrap"><div class="score-bar" style="width:${b.score}%;background:${b.color}"></div></div>`).join('')}
+      <div style="margin-top:10px;font-size:10px;color:#444;font-family:'Space Mono',monospace">${players.map(p=>`${p.name}: ${p.tracks.map(t=>t.name).join(', ')}`).join(' · ')}</div>
+    </div>`;
+}
+
+const WX_ICONS={'Sunny':'☀','Partly':'⛅','Heavy':'🌫','Storm':'⛈','Drought':'🏜','Unexpected':'🔥','Tornado':'🌪','Clear':'🌤'};
+function genForecast(){
+  const cond=document.getElementById('wx-cond').value;
+  const temp=document.getElementById('wx-temp').value;
+  const extra=document.getElementById('wx-extra').value.trim();
+  if(!cond||!temp){document.getElementById('wx-out').innerHTML='<div style="font-size:12px;color:#a070e8;margin-top:8px">pick conditions and temperature.</div>';return}
+  const icon=Object.entries(WX_ICONS).find(([k])=>cond.startsWith(k));
+  const ic=icon?icon[1]:'🌡';
+  document.getElementById('wx-out').innerHTML=`
+    <div class="wx-out" style="border-left:3px solid #a070e8;border-radius:0 8px 8px 0">
+      <div style="font-size:30px;margin-bottom:8px">${ic}</div>
+      <div style="font-size:10px;color:#a070e8;font-family:'Space Mono',monospace;letter-spacing:.1em;margin-bottom:3px">CURRENT CONDITIONS</div>
+      <div style="font-size:13px;color:#f0ede8;margin-bottom:8px">${cond}</div>
+      <div style="font-size:10px;color:#a070e8;font-family:'Space Mono',monospace;letter-spacing:.1em;margin-bottom:3px">TEMPERATURE</div>
+      <div style="font-size:13px;color:#f0ede8;${extra?'margin-bottom:8px':''}">${temp}</div>
+      ${extra?`<div style="font-size:10px;color:#a070e8;font-family:'Space Mono',monospace;letter-spacing:.1em;margin-bottom:3px">EXTENDED FORECAST</div><div style="font-size:12px;color:#888;font-style:italic">"${extra}"</div>`:''}
+    </div>`;
+}
+
+function revealChar(){
+  const s=document.getElementById('char-self').value.trim();
+  const f=document.getElementById('char-friends').value.trim();
+  if(!s||!f){document.getElementById('char-out').innerHTML='<div style="font-size:12px;color:#e86040;margin-top:8px">fill in both characters.</div>';return}
+  const same=s.toLowerCase()===f.toLowerCase();
+  document.getElementById('char-out').innerHTML=`
+    <div class="char-row" style="border-left:3px solid #e86040;margin-top:10px">
+      <div style="flex:1"><div class="char-label">who I think I am</div><div class="char-name">${s}</div></div>
+    </div>
+    <div class="char-row" style="border-left:3px solid #444">
+      <div style="flex:1"><div class="char-label">who my friends see</div><div class="char-name">${f}</div></div>
+    </div>
+    <div style="font-size:12px;color:${same?'#e84030':'#666'};margin-top:8px;line-height:1.5">${same?"they're the same character. bold. possibly delusional. or the most self-aware person in the room. jury's out.":"as expected. never the same person. the gap between them is your entire lore."}</div>`;
+}
+
+const WYR=[
+  ["only speak in movie quotes for the rest of your life","only speak in song lyrics for the rest of your life"],
+  ["know every language but be terrible at small talk","be incredible at small talk but speak only one language"],
+  ["your friends see your full search history","your friends see your entire notes app"],
+  ["live where it's always 3pm on a Sunday","live where it's always 11pm on a Friday"],
+  ["have the confidence of someone who is definitely wrong","have the intelligence of someone who is always doubted"],
+  ["text everyone exactly what you think of them for one day","read everyone's texts about you for one day"],
+  ["be the main character but everyone else knows it","be a side character but you're the only one who knows"],
+  ["go back and fix your most embarrassing moment","skip forward past your next awkward situation entirely"],
+  ["only eat your favourite meal forever","never eat it again but everything else tastes incredible"],
+  ["be chronically early to everything","be exactly 7 minutes late to everything, always, forever"],
+  ["have a laugh that makes everyone around you laugh harder","have a laugh that makes everyone visibly uncomfortable"],
+  ["your villain arc — but make it extremely fashionable","your redemption arc — but make it painfully messy"],
+  ["always know when someone is lying to you","never be able to lie yourself, ever, at all"],
+  ["relive the best day of your life but change absolutely nothing","rewrite the worst day of your life entirely"],
+  ["find out your friends' honest first impression of you","find out what strangers assume about you within 10 seconds"],
+  ["have everyone know your biggest insecurity","have nobody know anything real about you at all"],
+  ["be the funniest person in every room","be the most interesting person in every room — they're not the same"],
+];
+let wyrIdx=Math.floor(Math.random()*WYR.length);
+function renderWYR(){
+  const q=WYR[wyrIdx];
+  document.getElementById('wyr-q').innerHTML=`
+    <div class="wyr-card" id="wyr-a" onclick="pickWYR('A')"><div class="wyr-letter">Option A</div><div class="wyr-text">${q[0]}</div></div>
+    <div class="or-div">— or —</div>
+    <div class="wyr-card" id="wyr-b" onclick="pickWYR('B')"><div class="wyr-letter">Option B</div><div class="wyr-text">${q[1]}</div></div>`;
+}
+function pickWYR(c){
+  document.getElementById('wyr-a').className='wyr-card'+(c==='A'?' chosen':'');
+  document.getElementById('wyr-b').className='wyr-card'+(c==='B'?' chosen':'');
+}
+function nextWYR(){wyrIdx=(wyrIdx+1)%WYR.length;renderWYR()}
+
+spRender();
+renderWYR();
+</script>
